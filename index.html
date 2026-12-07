@@ -13438,7 +13438,7 @@ function importAllData(file){
       if(!data || typeof data!=='object') throw new Error('format non reconnu');
       var keys=Object.keys(data);
       if(!keys.length) throw new Error('fichier vide');
-      if(!confirm('Importer '+keys.length+' élément(s) ?\n\nCela va REMPLACER les données actuelles de cet appareil (gages perso, pratiques, accessoires, profils, historique...) par celles du fichier. Cette action est irréversible.')) return;
+      if(!confirm('Importer '+keys.length+' élément(s) ?\n\nCela va REMPLACER les données actuelles de cet appareil (gages perso, pratiques, accessoires, profils, historique...) par celles du fichier. La médiathèque, elle, est FUSIONNÉE : ce qui existe déjà sur l\'appareil est conservé et le contenu de la sauvegarde s\'y ajoute.')) return;
       var okCount=0, gros=[];
       keys.forEach(function(k){
         // Les images repartent en IndexedDB (trop volumineuses pour localStorage).
@@ -13448,6 +13448,29 @@ function importAllData(file){
       var jobs = gros.map(function(k){
         var val; try{ val=JSON.parse(data[k]); }catch(e3){ val=null; }
         if(val===null) return Promise.resolve();
+        if(k===MEDIA_KEY && Array.isArray(val)){
+          // Médiathèque : FUSION (on garde ce qui existe déjà sur l'appareil + on ajoute le contenu de la sauvegarde)
+          return _idbReadRaw(MEDIA_KEY).catch(function(){ return null; }).then(function(curDb){
+            var cur = Array.isArray(curDb) ? curDb : (Array.isArray(mediaLib) ? mediaLib : []);
+            var byId={}, byUrl={};
+            val.forEach(function(m){ if(m && m.id) byId[m.id]=m; if(m && m.url) byUrl[m.url]=m; });
+            cur.forEach(function(m){
+              if(!m) return;
+              var twin = (m.id && byId[m.id]) || (m.url && byUrl[m.url]);
+              if(twin){
+                var have={}; (twin.tags||[]).forEach(function(t){ have[String(t).toLowerCase()]=1; });
+                twin.tags = twin.tags||[];
+                (m.tags||[]).forEach(function(t){ if(!have[String(t).toLowerCase()]){ twin.tags.push(t); } });
+                if(!(twin.notes||'') && m.notes) twin.notes = m.notes;
+                if(!(twin.photos||[]).length && (m.photos||[]).length) twin.photos = m.photos;
+                if(!twin.thumb && m.thumb) twin.thumb = m.thumb;
+              } else { val.push(m); }
+            });
+            return idbSet(k, val);
+          }).then(function(){
+            try{ localStorage.removeItem(k); }catch(e4){}
+          });
+        }
         return idbSet(k, val).then(function(){
           try{ localStorage.removeItem(k); }catch(e4){}
         });
