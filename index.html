@@ -14517,7 +14517,7 @@ function _mediaFiltered(){
   var f=_mediaFilter, q=(f.q||'').toLowerCase();
   return mediaLib.filter(function(m){
     if(f.vue==='afaire' && !m.afaire) return false;
-    if(f.vue==='favoris' && !(m.note>=4)) return false;
+    if(f.vue==='favoris' && !(m.note>=5)) return false;
     if(f.cat && m.cat!==f.cat) return false;
     if(f.tag){
       var cible=_normTag(f.tag).toLowerCase();
@@ -15199,7 +15199,7 @@ function renderAdminMedia(){
   html += '<div style="margin-bottom:8px">'
     + chip('vue','tout','Tout', _mediaFilter.vue==='tout')
     + chip('vue','afaire','🔖 À voir'+(nAfaire?' ('+nAfaire+')':''), _mediaFilter.vue==='afaire')
-    + chip('vue','favoris','★ Favoris (4-5)', _mediaFilter.vue==='favoris')
+    + chip('vue','favoris','★ Favoris (5)', _mediaFilter.vue==='favoris')
     + '</div>';
   if(cats.length || tags.length){
     html += '<div class="field-row" style="margin-top:8px">';
@@ -19569,26 +19569,44 @@ function toggleAmbient(){
 })();
 </script>
 <script>
-/* Import unique : favoris EliteBabes (nom + lien de profil) dans la médiathèque */
+/* Médiathèque : catégorie automatique selon la note + import des modèles EliteBabes (nom, lien, nationalité, tags) */
 (function(){
-  var L = [["Nikoleta","nikoleta"],["Yelena","yelena"],["Stella Cardo","stella-cardo"],["Una Fairy","una-fairy"],["Malena Amaro","malena-amaro"],["Amalia Devis","amalia-devis"],["Sumiko","sumiko"],["Lea Pam","lea-pam"],["Ellie Luna","ellie-luna"],["Precious","precious-a"],["Lana Rhoades","lana-rhoades"],["Angelina Ash","angelina-ash-2"],["Gisella","gisella"],["Anneth","anneth"],["Lola Bredly","nusha"],["Katarina Meis","katarina-meis"],["Azzurra Moretti","azzurra-moretti"],["Ana Moloko","ana-moloko"],["Hazel Moore","hazel-moore"],["Alice Kelly","alice-kelly"],["Sata Jones","amanda-lee"],["Darsi A","darsi-a"],["Syrena","syrena"],["Angelika Grays","claudia-y"],["Lilly A","lilly-a-2"],["Alice Kiss","alice-kiss-2"],["Lalli","lalli"],["Shany","shany"],["Eve Sweet","eve-sweet"],["Liz Ocean","liz-ocean"],["Geeta","geeta"],["Izabella","izabella"],["Kelly Collins","kelly-collins"],["Mila Ex","mila-ex"],["Casey Norhman","alisha-a"],["Addie","addie"],["Marta E","marta-e"],["Erica Mori","erica-mori-aka-erika"],["Amanda","delilah-g"],["Yvain Cormich","yvain-cormich"],["Aura","aura"],["Candice B","candice-b"],["Sonya Blaze","sonya-blaze"],["Alissa Foxy","victoria-garin"],["Dakota Pink","dakota-pink"],["Katya Clover","mango-a"],["Alisa","alisa-i"],["Guinevere Huney","guinevere-huney"],["Koika","koika"],["Oretha Mars","oretha-mars"],["Neu Ling","neu-ling"],["Connie Carter","connie-carter"],["Freya Mayer","freya-mayer"],["Courtney Dillon","courtney-dillon"],["Cara Mell","cara-mell"],["Taylor Sands","taylor-sands"],["Gloria Sol","gloria-sol"],["Saloma","saloma"],["Jeff Milton","jeff-milton"],["Keira Blue","keira-blue"],["Samadhi Amour","samadhi-amour"],["Mila Azul","mila-azul"],["Alli Chandler","alli-chandler"],["Lula Stocch","lula-stocch"],["Zuzanna","zuzanna-2"]];
-  var FLAG = 'elite_import_v1';
+  var L = [["Nikoleta", "nikoleta", "Lettonie", ["Blonde", "Seins naturels", "Blanche"]], ["Yelena", "yelena", "Biélorussie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Stella Cardo", "stella-cardo", "Russie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Una Fairy", "una-fairy", "Russie", ["Brune", "Petits seins", "Blanche"]], ["Malena Amaro", "malena-amaro", "Ukraine", ["Brune", "Mince", "Petits seins", "Blanche"]], ["Amalia Devis", "amalia-devis", "Russie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Sumiko", "sumiko", "Russie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Lea Pam", "lea-pam", "France", ["Gros seins", "Blonde"]], ["Ellie Luna", "ellie-luna", "Ukraine", ["Brune", "Petits seins", "Blanche"]], ["Precious", "precious-a", "Ukraine", ["Cheveux noirs", "Seins naturels", "Petite taille", "Blanche"]], ["Lana Rhoades", "lana-rhoades", "États-Unis", ["Gros seins", "Brune", "Blanche"]], ["Angelina Ash", "angelina-ash-2", "Ukraine", ["Blonde", "Seins naturels", "Blanche"]], ["Gisella", "gisella", "Ukraine", ["Brune", "Seins naturels", "Blanche"]], ["Anneth", "anneth", "Moldavie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Lola Bredly", "nusha", "Russie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Katarina Meis", "katarina-meis", "Ukraine", ["Gros seins", "Blonde", "Seins naturels", "Petite taille", "Blanche"]], ["Azzurra Moretti", "azzurra-moretti", "Ukraine", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Ana Moloko", "ana-moloko", "Ukraine", ["Brune", "Seins naturels", "Mince", "Blanche"]], ["Hazel Moore", "hazel-moore", "États-Unis", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Alice Kelly", "alice-kelly", "Russie", ["Brune", "Seins naturels", "Blanche"]], ["Sata Jones", "amanda-lee", "Russie", ["Gros seins", "Brune", "Grande", "Blanche"]], ["Darsi A", "darsi-a", "Russie", ["Blonde", "Seins naturels", "Blanche"]], ["Syrena", "syrena", "Lettonie", ["Brune", "Seins naturels", "Blanche"]], ["Angelika Grays", "claudia-y", "", ["Blonde", "Seins naturels", "Blanche"]], ["Lilly A", "lilly-a-2", "", ["Blonde", "Petits seins", "Grande", "Blanche"]], ["Alice Kiss", "alice-kiss-2", "Ukraine", ["Gros seins", "Brune", "Seins naturels"]], ["Lalli", "lalli", "Russie", ["Blonde", "Seins naturels", "Menue", "Petite taille", "Blanche"]], ["Shany", "shany", "Russie", ["Blonde", "Seins naturels", "Tatouée", "Blanche"]], ["Eve Sweet", "eve-sweet", "Espagne", ["Brune", "MILF", "Blanche"]], ["Liz Ocean", "liz-ocean", "Hongrie", ["Brune", "Petits seins", "Tatouée", "Blanche"]], ["Geeta", "geeta", "Lettonie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Izabella", "izabella", "Ukraine", ["Gros seins", "Brune", "Seins naturels", "Grande", "Tatouée", "Blanche"]], ["Kelly Collins", "kelly-collins", "Tchéquie", ["Athlétique", "Blonde", "Seins naturels"]], ["Mila Ex", "mila-ex", "Russie", ["Blonde", "Petits seins", "Blanche"]], ["Casey Norhman", "alisha-a", "Tchéquie", ["Blonde", "Seins naturels", "Blanche"]], ["Addie", "addie", "Russie", ["Gros seins", "Blonde", "Seins naturels"]], ["Marta E", "marta-e", "Ukraine", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Erica Mori", "erica-mori-aka-erika", "Russie", ["Gros seins", "Seins naturels", "Rousse", "Blanche"]], ["Amanda", "delilah-g", "Russie", ["Gros seins", "Blonde", "Seins naturels"]], ["Yvain Cormich", "yvain-cormich", "Ukraine", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Aura", "aura", "Tchéquie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Candice B", "candice-b", "Ukraine", ["Gros seins", "Blonde", "Seins naturels", "Petite taille", "Blanche"]], ["Sonya Blaze", "sonya-blaze", "Russie", ["Brune", "Mince"]], ["Alissa Foxy", "victoria-garin", "Tchéquie", ["Brune", "Petits seins"]], ["Dakota Pink", "dakota-pink", "Russie", ["Brune", "Seins naturels", "Blanche"]], ["Katya Clover", "mango-a", "Russie", ["Brune", "Seins naturels", "Blanche"]], ["Alisa", "alisa-i", "Hongrie", ["Gros seins", "Brune", "Grande", "Blanche"]], ["Guinevere Huney", "guinevere-huney", "France", ["Brune", "Seins naturels", "Blanche"]], ["Koika", "koika", "Russie", ["Blonde", "Grande", "Blanche"]], ["Oretha Mars", "oretha-mars", "Biélorussie", ["Brune", "Blanche"]], ["Neu Ling", "neu-ling", "Russie", ["Gros seins", "Blonde", "Seins naturels", "Blanche"]], ["Connie Carter", "connie-carter", "Tchéquie", ["Gros seins", "Brune", "MILF", "Seins naturels", "Grande", "Blanche"]], ["Freya Mayer", "freya-mayer", "Russie", ["Blonde", "Seins naturels"]], ["Courtney Dillon", "courtney-dillon", "États-Unis", ["Blonde", "Grande"]], ["Cara Mell", "cara-mell", "Ukraine", ["Brune", "Seins naturels", "Blanche"]], ["Taylor Sands", "taylor-sands", "Portugal", ["Brune", "Petits seins", "Grande", "Blanche"]], ["Gloria Sol", "gloria-sol", "Ukraine", ["Athlétique", "Brune", "Blanche"]], ["Saloma", "saloma", "Russie", ["Brune", "Grande", "Blanche"]], ["Jeff Milton", "jeff-milton", "Ukraine", ["Brune", "Seins naturels", "Blanche"]], ["Keira Blue", "keira-blue", "Biélorussie", ["Blonde", "Petits seins", "Blanche"]], ["Samadhi Amour", "samadhi-amour", "Ukraine", ["Gros seins", "Blonde", "Seins naturels", "Petite taille", "Blanche"]], ["Mila Azul", "mila-azul", "Ukraine", ["Gros seins", "Brune", "Seins naturels", "Mince", "Blanche"]], ["Alli Chandler", "alli-chandler", "États-Unis", ["Gros seins", "Brune"]], ["Lula Stocch", "lula-stocch", "Argentine", ["Blonde", "Gros seins", "Seins naturels", "Blanche"]], ["Zuzanna", "zuzanna-2", "Estonie", ["Rousse", "Petits seins", "Blanche"]]];
+  function autoCat(m){
+    var c = m.cat||'';
+    if(c && c!=='Favoris' && c!=='Non noté' && !/^\d étoiles?$/.test(c)) return; // catégorie choisie à la main : on ne touche pas
+    var n = m.note||0;
+    m.cat = n>=5 ? 'Favoris' : (n>0 ? n+' étoile'+(n>1?'s':'') : 'Non noté');
+  }
+  window._mediaAutoCat = function(){ try{ mediaLib.forEach(autoCat); }catch(e){} };
+  var _sv = window.saveMediaLib;
+  window.saveMediaLib = function(){ window._mediaAutoCat(); return _sv.apply(this, arguments); };
   function run(){
     try{
-      if(localStorage.getItem(FLAG)==='1' || _mediaLoadFailed || !Array.isArray(mediaLib)) return;
-      var have = {}; mediaLib.forEach(function(m){ if(m.url) have[m.url] = 1; });
-      var n = 0;
+      if(_mediaLoadFailed || !Array.isArray(mediaLib)) return;
+      var done = localStorage.getItem('elite_import_v2')==='1';
+      var by = {}; mediaLib.forEach(function(m){ if(m.url) by[m.url] = m; });
+      var ch = 0;
       L.forEach(function(x){
-        var url = 'https://www.elitebabes.com/model/'+x[1]+'/';
-        if(have[url]) return;
-        mediaLib.push({ id:_mediaNewId(), nom:x[0], url:url, cat:'Favoris', tags:['elitebabes'], notes:'', note:0, afaire:false, thumb:null, videos:[], photos:[], ajout:Date.now() });
-        n++;
+        var url = 'https://www.elitebabes.com/model/'+x[1]+'/', m = by[url];
+        var nat = x[2], tags = x[3].slice(); if(nat) tags.unshift(nat);
+        if(!m){
+          if(done) return;
+          m = { id:_mediaNewId(), nom:x[0], url:url, cat:'', tags:['elitebabes'], notes:'', note:0, afaire:false, thumb:null, videos:[], photos:[], ajout:Date.now() };
+          mediaLib.push(m); ch++;
+        } else if(done) return;
+        var have = {}; (m.tags||[]).forEach(function(t){ have[String(t).toLowerCase()] = 1; });
+        m.tags = m.tags||[];
+        tags.forEach(function(t){ if(!have[t.toLowerCase()]){ m.tags.push(t); have[t.toLowerCase()]=1; } });
+        if(nat && !/Nationalité/.test(m.notes||'')) m.notes = (m.notes? m.notes+'\n':'')+'Nationalité : '+nat;
+        ch++;
       });
-      if(n) saveMediaLib();
-      localStorage.setItem(FLAG,'1');
+      window._mediaAutoCat();
+      if(ch || true) saveMediaLib();
+      localStorage.setItem('elite_import_v2','1');
     }catch(e){}
   }
-  try{ if(localStorage.getItem(FLAG)!=='1'){ initMediaLib().then(function(){ run(); }); } }catch(e){}
+  try{ if(localStorage.getItem('elite_import_v2')!=='1'){ initMediaLib().then(function(){ run(); }); } }catch(e){}
 })();
 </script>
 </body>
