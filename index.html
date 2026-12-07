@@ -10909,8 +10909,11 @@ function toggleVoiceNarration(){
     }
   }
 }
+var _spkSeq = 0;
+function _spkBusy(){ try{ return !!(speechSynthesis.speaking || speechSynthesis.pending); }catch(e){ return false; } }
 function speakGageText(gage, player, partner){
   if(!voiceNarrationOn || !('speechSynthesis' in window)) return;
+  var mySeq = ++_spkSeq;
   speechSynthesis.cancel();
   var src = gageText(gage);
   // Beats de trame : on retire la réplique du texte narré — elle doit être prononcée par
@@ -10945,6 +10948,8 @@ function speakGageText(gage, player, partner){
   utt.pitch = 0.85;
   utt.volume = 0.7;
   utt.onend = function(){
+    if(mySeq !== _spkSeq) return; // fin d'une lecture annulée/remplacée : on l'ignore
+    if(_spkBusy()) return;        // une autre lecture est en cours : ce n'est pas la vraie fin
     if(AUTO_PLAY_ON){ _autoOnNarrationEnd(); return; }
     // Mode son (voix) sans auto : le minuteur démarre tout seul, avec un bip, après la diction
     try{
@@ -11479,12 +11484,13 @@ function scheduleAutoPlayForGage(gage){
     _autoOnNarrationEnd = startMechanicWithPause;
     if(!voiceNarrationOn){
       // Pas de narration pour donner le top départ : on démarre après un temps de lecture estimé.
-      var waitBeforeStart = Math.min(16, Math.max(4, Math.round((gage.texte||'').length/9)));
+      var waitBeforeStart = Math.min(20, Math.max(5, Math.round((gage.texte||'').length/7)));
       setTimeout(startMechanic, waitBeforeStart*1000);
     } else {
       // Filet de sécurité si la narration échoue silencieusement (pas d'événement de fin reçu).
       var estRead = Math.min(20, Math.max(5, Math.round((gage.texte||'').length/8)));
-      setTimeout(function(){ if(AUTO_PLAY_ON && myToken===_autoToken && !consumed && !timerRun && !_diceRolling) startMechanic(); }, (estRead+4+AUTO_PRE_PAUSE)*1000);
+      var _fbWait = function(){ if(!AUTO_PLAY_ON || myToken!==_autoToken || consumed || timerRun || _diceRolling) return; if(_spkBusy()){ setTimeout(_fbWait, 1000); return; } startMechanicWithPause(); };
+      setTimeout(_fbWait, (estRead*2+6+AUTO_PRE_PAUSE)*1000);
     }
     if(hasDice) advance(30); // filet de sécurité global (dé)
     if(secs) advance(secs + graceSecs + 25); // filet de sécurité global (timer)
@@ -11502,7 +11508,7 @@ function scheduleAutoPlayForGage(gage){
       advance(waitSecs + AUTO_MECH_DELAY + AUTO_NO_TIMER_WAIT + graceSecs);
     } else {
       // Filet de sécurité si la narration échoue silencieusement (pas d'événement de fin reçu).
-      var waitFallback = Math.min(22, Math.max(7, Math.round((gage.texte||'').length/7))) + AUTO_MECH_DELAY + AUTO_NO_TIMER_WAIT + graceSecs + AUTO_PRE_PAUSE;
+      var waitFallback = Math.min(40, Math.max(10, Math.round((gage.texte||'').length/4.5))) + AUTO_MECH_DELAY + AUTO_NO_TIMER_WAIT + graceSecs + AUTO_PRE_PAUSE;
       advance(waitFallback);
     }
   }
@@ -19153,11 +19159,12 @@ function toggleAmbient(){
     try{
       if(typeof voiceNarrationOn!=='undefined' && !voiceNarrationOn) return;
       if(!('speechSynthesis' in window)) return;
+      var mySeq = (window._rdSeq = (window._rdSeq||0)+1);
       speechSynthesis.cancel();
       var raw = txt.replace(/\s*—\s*/g,'… ').replace(/\.\s+/g,'… ').replace(/,\s+/g,', … ').replace(/\s+/g,' ');
       var u = new SpeechSynthesisUtterance(raw); u.lang='fr-FR';
       var v = (typeof _pickFrenchVoice==='function') ? _pickFrenchVoice() : null; if(v) u.voice=v;
-      u.rate=.72; u.pitch=.85; u.volume=.7; if(onend) u.onend = onend; speechSynthesis.speak(u);
+      u.rate=.72; u.pitch=.85; u.volume=.7; if(onend) u.onend = function(){ if(mySeq!==window._rdSeq) return; try{ if(speechSynthesis.speaking||speechSynthesis.pending) return; }catch(e){} onend(); }; speechSynthesis.speak(u);
     }catch(e){}
   }
   function stopTimer(){ if(timerIv){ clearInterval(timerIv); timerIv=null; } timerRun=false; }
@@ -19540,6 +19547,48 @@ function toggleAmbient(){
   setInterval(tick,2000);
   var _g=window.goTo; if(typeof _g==='function'){ window.goTo=function(){ var r=_g.apply(this,arguments); setTimeout(tick,150); return r; }; }
   window._wakeTick=tick;
+})();
+</script>
+<script>
+/* Mode admin actif : aucune sauvegarde de partie / historique / profil de jeu */
+(function(){
+  var _si = Storage.prototype.setItem;
+  function blocked(k){
+    try{
+      var keys = [];
+      ['PLAYED_KEY','QUICKSAVE_KEY','SAVE_KEY','STORY_HIST_KEY'].forEach(function(n){ try{ var v = eval(n); if(v) keys.push(v); }catch(e){} });
+      try{ keys.push(getHistKey()); }catch(e){}
+      keys.push('pulsations_hist_games_v1','pulsations_rd_players');
+      return keys.indexOf(k)>=0;
+    }catch(e){ return false; }
+  }
+  Storage.prototype.setItem = function(k,v){
+    try{ if(window.ADMIN_ON && this===window.localStorage && blocked(k)) return; }catch(e){}
+    return _si.apply(this, arguments);
+  };
+})();
+</script>
+<script>
+/* Import unique : favoris EliteBabes (nom + lien de profil) dans la médiathèque */
+(function(){
+  var L = [["Nikoleta","nikoleta"],["Yelena","yelena"],["Stella Cardo","stella-cardo"],["Una Fairy","una-fairy"],["Malena Amaro","malena-amaro"],["Amalia Devis","amalia-devis"],["Sumiko","sumiko"],["Lea Pam","lea-pam"],["Ellie Luna","ellie-luna"],["Precious","precious-a"],["Lana Rhoades","lana-rhoades"],["Angelina Ash","angelina-ash-2"],["Gisella","gisella"],["Anneth","anneth"],["Lola Bredly","nusha"],["Katarina Meis","katarina-meis"],["Azzurra Moretti","azzurra-moretti"],["Ana Moloko","ana-moloko"],["Hazel Moore","hazel-moore"],["Alice Kelly","alice-kelly"],["Sata Jones","amanda-lee"],["Darsi A","darsi-a"],["Syrena","syrena"],["Angelika Grays","claudia-y"],["Lilly A","lilly-a-2"],["Alice Kiss","alice-kiss-2"],["Lalli","lalli"],["Shany","shany"],["Eve Sweet","eve-sweet"],["Liz Ocean","liz-ocean"],["Geeta","geeta"],["Izabella","izabella"],["Kelly Collins","kelly-collins"],["Mila Ex","mila-ex"],["Casey Norhman","alisha-a"],["Addie","addie"],["Marta E","marta-e"],["Erica Mori","erica-mori-aka-erika"],["Amanda","delilah-g"],["Yvain Cormich","yvain-cormich"],["Aura","aura"],["Candice B","candice-b"],["Sonya Blaze","sonya-blaze"],["Alissa Foxy","victoria-garin"],["Dakota Pink","dakota-pink"],["Katya Clover","mango-a"],["Alisa","alisa-i"],["Guinevere Huney","guinevere-huney"],["Koika","koika"],["Oretha Mars","oretha-mars"],["Neu Ling","neu-ling"],["Connie Carter","connie-carter"],["Freya Mayer","freya-mayer"],["Courtney Dillon","courtney-dillon"],["Cara Mell","cara-mell"],["Taylor Sands","taylor-sands"],["Gloria Sol","gloria-sol"],["Saloma","saloma"],["Jeff Milton","jeff-milton"],["Keira Blue","keira-blue"],["Samadhi Amour","samadhi-amour"],["Mila Azul","mila-azul"],["Alli Chandler","alli-chandler"],["Lula Stocch","lula-stocch"],["Zuzanna","zuzanna-2"]];
+  var FLAG = 'elite_import_v1';
+  function run(){
+    try{
+      if(localStorage.getItem(FLAG)==='1' || _mediaLoadFailed || !Array.isArray(mediaLib)) return;
+      var have = {}; mediaLib.forEach(function(m){ if(m.url) have[m.url] = 1; });
+      var n = 0;
+      L.forEach(function(x){
+        var url = 'https://www.elitebabes.com/model/'+x[1]+'/';
+        if(have[url]) return;
+        mediaLib.push({ id:_mediaNewId(), nom:x[0], url:url, cat:'Favoris', tags:['elitebabes'], notes:'', note:0, afaire:false, thumb:null, videos:[], photos:[], ajout:Date.now() });
+        n++;
+      });
+      if(n) saveMediaLib();
+      localStorage.setItem(FLAG,'1');
+    }catch(e){}
+  }
+  try{ if(localStorage.getItem(FLAG)!=='1'){ initMediaLib().then(function(){ run(); }); } }catch(e){}
 })();
 </script>
 </body>
