@@ -12594,7 +12594,7 @@ function adminTab(tab, btn) {
   else if(tab==='media') {
     // Un filtre choisi lors d'une visite précédente de l'onglet ne doit jamais rester
     // actif silencieusement : on le réinitialise à chaque nouvelle entrée dans l'onglet.
-    if(!_mediaEdit && !_mediaView && _lastAdminTab!=='media') _mediaFilter={q:'',cat:'',tag:'',vue:'tout'};
+    if(!_mediaEdit && !_mediaView && _lastAdminTab!=='media') _mediaFilter = (window._mfLoad ? window._mfLoad() : {q:'',cat:'',tag:'',vue:'tout'});
     cnt.innerHTML = renderAdminMedia();
     _storageBoxFill();
   }
@@ -13354,6 +13354,7 @@ function _dataKeyGroups(){
     {label:'📝 Mes gages (liste perso hors admin)', keys:['myg_v28']},
     {label:'⚙️ Réglages (thème, voix, langue)', keys:['jdc_theme_v28','voice_narration_v28','voice_narration_v33','auto_play_v33','pulsations_lang']},
     {label:'📁 Médiathèque personnelle', keys:['media_lib_v28']},
+    {label:'🔎 Filtres de la médiathèque', keys:['media_filter_v1']},
     {label:'🎬 Histoires personnalisées', keys:['custom_stories_v28']},
     {label:'🖼️ Fonds d\'écran', keys:['bg_images_v28']},
     {label:'📖 Histoires déjà vécues', keys:['story_hist_v28']},
@@ -19601,7 +19602,7 @@ function toggleAmbient(){
 <script>
 /* Médiathèque : catégorie automatique selon la note + import des modèles EliteBabes (nom, lien, nationalité, tags) */
 (function(){
-  var L = [["Nikoleta", "nikoleta", "Lettonie", ["Blonde", "Seins naturels", "Blanche"]], ["Yelena", "yelena", "Biélorussie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Stella Cardo", "stella-cardo", "Russie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Una Fairy", "una-fairy", "Russie", ["Brune", "Petits seins", "Blanche"]], ["Malena Amaro", "malena-amaro", "Ukraine", ["Brune", "Mince", "Petits seins", "Blanche"]], ["Amalia Devis", "amalia-devis", "Russie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Sumiko", "sumiko", "Russie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Lea Pam", "lea-pam", "France", ["Gros seins", "Blonde"]], ["Ellie Luna", "ellie-luna", "Ukraine", ["Brune", "Petits seins", "Blanche"]], ["Precious", "precious-a", "Ukraine", ["Cheveux noirs", "Seins naturels", "Petite taille", "Blanche"]], ["Lana Rhoades", "lana-rhoades", "États-Unis", ["Gros seins", "Brune", "Blanche"]], ["Angelina Ash", "angelina-ash-2", "Ukraine", ["Blonde", "Seins naturels", "Blanche"]], ["Gisella", "gisella", "Ukraine", ["Brune", "Seins naturels", "Blanche"]], ["Anneth", "anneth", "Moldavie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Lola Bredly", "nusha", "Russie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Katarina Meis", "katarina-meis", "Ukraine", ["Gros seins", "Blonde", "Seins naturels", "Petite taille", "Blanche"]], ["Azzurra Moretti", "azzurra-moretti", "Ukraine", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Ana Moloko", "ana-moloko", "Ukraine", ["Brune", "Seins naturels", "Mince", "Blanche"]], ["Hazel Moore", "hazel-moore", "États-Unis", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Alice Kelly", "alice-kelly", "Russie", ["Brune", "Seins naturels", "Blanche"]], ["Sata Jones", "amanda-lee", "Russie", ["Gros seins", "Brune", "Grande", "Blanche"]], ["Darsi A", "darsi-a", "Russie", ["Blonde", "Seins naturels", "Blanche"]], ["Syrena", "syrena", "Lettonie", ["Brune", "Seins naturels", "Blanche"]], ["Angelika Grays", "claudia-y", "", ["Blonde", "Seins naturels", "Blanche"]], ["Lilly A", "lilly-a-2", "", ["Blonde", "Petits seins", "Grande", "Blanche"]], ["Alice Kiss", "alice-kiss-2", "Ukraine", ["Gros seins", "Brune", "Seins naturels"]], ["Lalli", "lalli", "Russie", ["Blonde", "Seins naturels", "Menue", "Petite taille", "Blanche"]], ["Shany", "shany", "Russie", ["Blonde", "Seins naturels", "Tatouée", "Blanche"]], ["Eve Sweet", "eve-sweet", "Espagne", ["Brune", "MILF", "Blanche"]], ["Liz Ocean", "liz-ocean", "Hongrie", ["Brune", "Petits seins", "Tatouée", "Blanche"]], ["Geeta", "geeta", "Lettonie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Izabella", "izabella", "Ukraine", ["Gros seins", "Brune", "Seins naturels", "Grande", "Tatouée", "Blanche"]], ["Kelly Collins", "kelly-collins", "Tchéquie", ["Athlétique", "Blonde", "Seins naturels"]], ["Mila Ex", "mila-ex", "Russie", ["Blonde", "Petits seins", "Blanche"]], ["Casey Norhman", "alisha-a", "Tchéquie", ["Blonde", "Seins naturels", "Blanche"]], ["Addie", "addie", "Russie", ["Gros seins", "Blonde", "Seins naturels"]], ["Marta E", "marta-e", "Ukraine", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Erica Mori", "erica-mori-aka-erika", "Russie", ["Gros seins", "Seins naturels", "Rousse", "Blanche"]], ["Amanda", "delilah-g", "Russie", ["Gros seins", "Blonde", "Seins naturels"]], ["Yvain Cormich", "yvain-cormich", "Ukraine", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Aura", "aura", "Tchéquie", ["Gros seins", "Brune", "Seins naturels", "Blanche"]], ["Candice B", "candice-b", "Ukraine", ["Gros seins", "Blonde", "Seins naturels", "Petite taille", "Blanche"]], ["Sonya Blaze", "sonya-blaze", "Russie", ["Brune", "Mince"]], ["Alissa Foxy", "victoria-garin", "Tchéquie", ["Brune", "Petits seins"]], ["Dakota Pink", "dakota-pink", "Russie", ["Brune", "Seins naturels", "Blanche"]], ["Katya Clover", "mango-a", "Russie", ["Brune", "Seins naturels", "Blanche"]], ["Alisa", "alisa-i", "Hongrie", ["Gros seins", "Brune", "Grande", "Blanche"]], ["Guinevere Huney", "guinevere-huney", "France", ["Brune", "Seins naturels", "Blanche"]], ["Koika", "koika", "Russie", ["Blonde", "Grande", "Blanche"]], ["Oretha Mars", "oretha-mars", "Biélorussie", ["Brune", "Blanche"]], ["Neu Ling", "neu-ling", "Russie", ["Gros seins", "Blonde", "Seins naturels", "Blanche"]], ["Connie Carter", "connie-carter", "Tchéquie", ["Gros seins", "Brune", "MILF", "Seins naturels", "Grande", "Blanche"]], ["Freya Mayer", "freya-mayer", "Russie", ["Blonde", "Seins naturels"]], ["Courtney Dillon", "courtney-dillon", "États-Unis", ["Blonde", "Grande"]], ["Cara Mell", "cara-mell", "Ukraine", ["Brune", "Seins naturels", "Blanche"]], ["Taylor Sands", "taylor-sands", "Portugal", ["Brune", "Petits seins", "Grande", "Blanche"]], ["Gloria Sol", "gloria-sol", "Ukraine", ["Athlétique", "Brune", "Blanche"]], ["Saloma", "saloma", "Russie", ["Brune", "Grande", "Blanche"]], ["Jeff Milton", "jeff-milton", "Ukraine", ["Brune", "Seins naturels", "Blanche"]], ["Keira Blue", "keira-blue", "Biélorussie", ["Blonde", "Petits seins", "Blanche"]], ["Samadhi Amour", "samadhi-amour", "Ukraine", ["Gros seins", "Blonde", "Seins naturels", "Petite taille", "Blanche"]], ["Mila Azul", "mila-azul", "Ukraine", ["Gros seins", "Brune", "Seins naturels", "Mince", "Blanche"]], ["Alli Chandler", "alli-chandler", "États-Unis", ["Gros seins", "Brune"]], ["Lula Stocch", "lula-stocch", "Argentine", ["Blonde", "Gros seins", "Seins naturels", "Blanche"]], ["Zuzanna", "zuzanna-2", "Estonie", ["Rousse", "Petits seins", "Blanche"]]];
+  var L = [["Nikoleta", "nikoleta", "Lettonie", ["Blonde", "Gros seins"]], ["Yelena", "yelena", "Biélorussie", ["Gros seins", "Brune"]], ["Stella Cardo", "stella-cardo", "Russie", ["Gros seins", "Brune"]], ["Una Fairy", "una-fairy", "Russie", ["Brune", "Petits seins"]], ["Malena Amaro", "malena-amaro", "Ukraine", ["Brune", "Petits seins"]], ["Amalia Devis", "amalia-devis", "Russie", ["Gros seins", "Brune"]], ["Sumiko", "sumiko", "Russie", ["Gros seins", "Brune"]], ["Lea Pam", "lea-pam", "France", ["Gros seins", "Blonde"]], ["Ellie Luna", "ellie-luna", "Ukraine", ["Brune", "Petits seins"]], ["Precious", "precious-a", "Ukraine", ["Cheveux noirs", "Gros seins"]], ["Lana Rhoades", "lana-rhoades", "États-Unis", ["Gros seins", "Brune"]], ["Angelina Ash", "angelina-ash-2", "Ukraine", ["Blonde", "Gros seins"]], ["Gisella", "gisella", "Ukraine", ["Brune", "Gros seins"]], ["Anneth", "anneth", "Moldavie", ["Gros seins", "Brune"]], ["Lola Bredly", "nusha", "Russie", ["Gros seins", "Brune"]], ["Katarina Meis", "katarina-meis", "Ukraine", ["Gros seins", "Blonde"]], ["Azzurra Moretti", "azzurra-moretti", "Ukraine", ["Gros seins", "Brune"]], ["Ana Moloko", "ana-moloko", "Ukraine", ["Brune", "Gros seins"]], ["Hazel Moore", "hazel-moore", "États-Unis", ["Gros seins", "Brune"]], ["Alice Kelly", "alice-kelly", "Russie", ["Brune", "Gros seins"]], ["Sata Jones", "amanda-lee", "Russie", ["Gros seins", "Brune"]], ["Darsi A", "darsi-a", "Russie", ["Blonde", "Gros seins"]], ["Syrena", "syrena", "Lettonie", ["Brune", "Gros seins"]], ["Angelika Grays", "claudia-y", "", ["Blonde", "Gros seins"]], ["Lilly A", "lilly-a-2", "", ["Blonde", "Petits seins"]], ["Alice Kiss", "alice-kiss-2", "Ukraine", ["Gros seins", "Brune"]], ["Lalli", "lalli", "Russie", ["Blonde", "Gros seins"]], ["Shany", "shany", "Russie", ["Blonde", "Gros seins", "Tatouée"]], ["Eve Sweet", "eve-sweet", "Espagne", ["Brune"]], ["Liz Ocean", "liz-ocean", "Hongrie", ["Brune", "Petits seins", "Tatouée"]], ["Geeta", "geeta", "Lettonie", ["Gros seins", "Brune"]], ["Izabella", "izabella", "Ukraine", ["Gros seins", "Brune", "Tatouée"]], ["Kelly Collins", "kelly-collins", "Tchéquie", ["Blonde", "Gros seins"]], ["Mila Ex", "mila-ex", "Russie", ["Blonde", "Petits seins"]], ["Casey Norhman", "alisha-a", "Tchéquie", ["Blonde", "Gros seins"]], ["Addie", "addie", "Russie", ["Gros seins", "Blonde"]], ["Marta E", "marta-e", "Ukraine", ["Gros seins", "Brune"]], ["Erica Mori", "erica-mori-aka-erika", "Russie", ["Gros seins", "Rousse"]], ["Amanda", "delilah-g", "Russie", ["Gros seins", "Blonde"]], ["Yvain Cormich", "yvain-cormich", "Ukraine", ["Gros seins", "Brune"]], ["Aura", "aura", "Tchéquie", ["Gros seins", "Brune"]], ["Candice B", "candice-b", "Ukraine", ["Gros seins", "Blonde"]], ["Sonya Blaze", "sonya-blaze", "Russie", ["Brune"]], ["Alissa Foxy", "victoria-garin", "Tchéquie", ["Brune", "Petits seins"]], ["Dakota Pink", "dakota-pink", "Russie", ["Brune", "Gros seins"]], ["Katya Clover", "mango-a", "Russie", ["Brune", "Gros seins"]], ["Alisa", "alisa-i", "Hongrie", ["Gros seins", "Brune"]], ["Guinevere Huney", "guinevere-huney", "France", ["Brune", "Gros seins"]], ["Koika", "koika", "Russie", ["Blonde"]], ["Oretha Mars", "oretha-mars", "Biélorussie", ["Brune"]], ["Neu Ling", "neu-ling", "Russie", ["Gros seins", "Blonde"]], ["Connie Carter", "connie-carter", "Tchéquie", ["Gros seins", "Brune"]], ["Freya Mayer", "freya-mayer", "Russie", ["Blonde", "Gros seins"]], ["Courtney Dillon", "courtney-dillon", "États-Unis", ["Blonde"]], ["Cara Mell", "cara-mell", "Ukraine", ["Brune", "Gros seins"]], ["Taylor Sands", "taylor-sands", "Portugal", ["Brune", "Petits seins"]], ["Gloria Sol", "gloria-sol", "Ukraine", ["Brune"]], ["Saloma", "saloma", "Russie", ["Brune"]], ["Jeff Milton", "jeff-milton", "Ukraine", ["Brune", "Gros seins"]], ["Keira Blue", "keira-blue", "Biélorussie", ["Blonde", "Petits seins"]], ["Samadhi Amour", "samadhi-amour", "Ukraine", ["Gros seins", "Blonde"]], ["Mila Azul", "mila-azul", "Ukraine", ["Gros seins", "Brune"]], ["Alli Chandler", "alli-chandler", "États-Unis", ["Gros seins", "Brune"]], ["Lula Stocch", "lula-stocch", "Argentine", ["Blonde", "Gros seins"]], ["Zuzanna", "zuzanna-2", "Estonie", ["Rousse", "Petits seins"]]];
   function autoCat(m){
     var c = m.cat||'';
     if(c && c!=='Favoris' && c!=='Non noté' && !/^\d étoiles?$/.test(c)) return; // catégorie choisie à la main : on ne touche pas
@@ -19663,6 +19664,50 @@ function toggleAmbient(){
     ov.appendChild(img); document.body.appendChild(ov); document.body.appendChild(cap); document.body.appendChild(x);
     var _rm = ov.remove.bind(ov); ov.remove = function(){ _rm(); cap.remove(); x.remove(); };
   };
+})();
+</script>
+<script>
+/* Médiathèque : filtres mémorisés (et sauvegardés) + nettoyage de tags */
+(function(){
+  var KEY='media_filter_v1';
+  var DEF=function(){ return {q:'',cat:'',tag:'',vue:'tout'}; };
+  window._mfLoad = function(){
+    try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o && typeof o==='object'){ var d=DEF(); for(var k in o) d[k]=o[k]; return d; } }catch(e){}
+    return DEF();
+  };
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(_mediaFilter)); }catch(e){} }
+  ['mediaSetFilter','mediaPickFilter','mediaSearchChange','mediaResetFilters'].forEach(function(n){
+    var o=window[n]; if(typeof o!=='function') return;
+    window[n]=function(){ try{ return o.apply(this,arguments); } finally { save(); } };
+  });
+  try{ _mediaFilter = window._mfLoad(); }catch(e){}
+
+  var REM={'blanche':1,'athlétique':1,'grande':1,'menue':1,'milf':1,'mince':1,'petite taille':1};
+  function clean(){
+    try{
+      if(!Array.isArray(mediaLib) || _mediaLoadFailed) return;
+      var ch=0;
+      mediaLib.forEach(function(m){
+        if(!m.tags||!m.tags.length) return;
+        var out=[], seen={}, had=false;
+        m.tags.forEach(function(t){
+          var k=String(t).trim().toLowerCase();
+          if(REM[k]){ had=true; return; }
+          if(k==='seins naturels'){ had=true; t='Gros seins'; k='gros seins'; }
+          if(seen[k]){ had=true; return; }
+          seen[k]=1; out.push(t);
+        });
+        if(had){ m.tags=out; ch++; }
+      });
+      if(ch) saveMediaLib();
+    }catch(e){}
+  }
+  window._mediaTagClean = clean;
+  function go(){ try{ if(localStorage.getItem('media_tagclean_v1')==='1') return; initMediaLib().then(function(){ setTimeout(function(){ clean(); try{ localStorage.setItem('media_tagclean_v1','1'); }catch(e){} },600); }); }catch(e){} }
+  go();
+  // après un import de sauvegarde : le nettoyage doit se refaire
+  var _imp = window.importAllData;
+  if(typeof _imp==='function') window.importAllData = function(){ try{ localStorage.removeItem('media_tagclean_v1'); }catch(e){} return _imp.apply(this, arguments); };
 })();
 </script>
 </body>
