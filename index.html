@@ -14541,6 +14541,7 @@ function _mediaFiltered(){
   return mediaLib.filter(function(m){
     if(f.vue==='afaire' && !m.afaire) return false;
     if(f.vue==='favoris' && !(m.note>=5)) return false;
+    if(f.stars!=null && f.stars!=='' && (m.note||0)!==parseInt(f.stars,10)) return false;
     if(f.cat && m.cat!==f.cat) return false;
     if(f.tag){
       var cible=_normTag(f.tag).toLowerCase();
@@ -15154,7 +15155,7 @@ function _renderMediaView(){
   // Profil
   h += '<div style="display:flex;gap:12px;margin-bottom:12px">';
   h += m.thumb
-    ? '<div style="width:110px;height:110px;flex:0 0 auto;border-radius:12px;border:1px solid var(--border);background:var(--card2) url(\''+m.thumb+'\') center/contain no-repeat"></div>'
+    ? '<div onclick="mediaZoom(\''+m.id+'\')" title="Agrandir" style="cursor:zoom-in;width:110px;height:110px;flex:0 0 auto;border-radius:12px;border:1px solid var(--border);background:var(--card2) url(\''+m.thumb+'\') center/contain no-repeat"></div>'
     : '<div style="width:110px;height:110px;flex:0 0 auto;border-radius:12px;border:1px solid var(--border);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:30px;opacity:.35">🖼️</div>';
   h += '<div style="flex:1;min-width:0">'
     + (m.cat? '<div style="font-size:11px;color:var(--gold)">'+_esc(m.cat)+'</div>':'')
@@ -15224,6 +15225,12 @@ function renderAdminMedia(){
     + chip('vue','afaire','🔖 À voir'+(nAfaire?' ('+nAfaire+')':''), _mediaFilter.vue==='afaire')
     + chip('vue','favoris','★ Favoris (5)', _mediaFilter.vue==='favoris')
     + '</div>';
+  html += '<div style="margin-bottom:8px"><span style="font-size:10.5px;color:var(--muted);margin-right:6px">Étoiles :</span>'
+    + [5,4,3,2,1,0].map(function(n){
+        var c = mediaLib.filter(function(m){ return (m.note||0)===n; }).length;
+        return chip('stars', String(n), (n? '★'.repeat(n) : 'Sans note')+' ('+c+')', String(_mediaFilter.stars)===String(n));
+      }).join('')
+    + '</div>';
   if(cats.length || tags.length){
     html += '<div class="field-row" style="margin-top:8px">';
     if(cats.length){
@@ -15250,7 +15257,7 @@ function renderAdminMedia(){
     html += '</div>';
   }
   var _nAffiches = _mediaFiltered().length;
-  var _filtreActif = !!(_mediaFilter.cat || _mediaFilter.tag || _mediaFilter.q || _mediaFilter.vue!=='tout');
+  var _filtreActif = !!(_mediaFilter.cat || _mediaFilter.tag || _mediaFilter.q || _mediaFilter.vue!=='tout' || (_mediaFilter.stars!=null && _mediaFilter.stars!==''));
   if(_filtreActif && _nAffiches<mediaLib.length){
     // Bandeau impossible à manquer : sans lui, un filtre oublié donne l'impression
     // que des entrées ont disparu — c'est le bug qu'on vient de corriger.
@@ -19630,6 +19637,32 @@ function toggleAmbient(){
     }catch(e){}
   }
   try{ if(localStorage.getItem('elite_import_v2')!=='1'){ initMediaLib().then(function(){ run(); }); } }catch(e){}
+})();
+</script>
+<script>
+/* Médiathèque : agrandir la photo de profil (plein écran, pincer pour zoomer, double-tap = taille réelle) */
+(function(){
+  window.mediaZoom = function(id){
+    var m = mediaLib.filter(function(x){ return x.id===id; })[0]; if(!m || !m.thumb) return;
+    var old = document.getElementById('media-zoom'); if(old) old.remove();
+    var ov = document.createElement('div'); ov.id='media-zoom';
+    ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.96);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;display:flex;align-items:center;justify-content:center';
+    var img = new Image(); img.src = m.thumb; img.alt = m.nom||'';
+    var full = false;
+    function fit(){ img.style.cssText='max-width:100vw;max-height:100vh;width:auto;height:auto;object-fit:contain;display:block;margin:auto;cursor:zoom-in'; ov.style.alignItems='center'; ov.style.justifyContent='center'; }
+    function real(){ img.style.cssText='max-width:none;max-height:none;width:auto;height:auto;display:block;margin:0;cursor:zoom-out'; ov.style.alignItems='flex-start'; ov.style.justifyContent='flex-start'; }
+    fit();
+    img.addEventListener('click', function(e){ e.stopPropagation(); full=!full; full?real():fit(); });
+    var x = document.createElement('button'); x.textContent='✕'; x.setAttribute('aria-label','Fermer');
+    x.style.cssText='position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:100000;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer';
+    function close(){ ov.remove(); document.removeEventListener('keydown',onk); }
+    function onk(e){ if(e.key==='Escape') close(); }
+    x.onclick = close; ov.addEventListener('click', close); document.addEventListener('keydown', onk);
+    var cap = document.createElement('div'); cap.textContent = (m.nom||'')+' — touche pour la taille réelle';
+    cap.style.cssText='position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));text-align:center;color:#ddd;font-size:12px;pointer-events:none;text-shadow:0 1px 3px #000';
+    ov.appendChild(img); document.body.appendChild(ov); document.body.appendChild(cap); document.body.appendChild(x);
+    var _rm = ov.remove.bind(ov); ov.remove = function(){ _rm(); cap.remove(); x.remove(); };
+  };
 })();
 </script>
 </body>
